@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar | TrabalhoWEB</title>
+<style>
+  :root {
+    --preto: #08080c;
+    --painel: rgba(14, 13, 22, .78);
+    --campo: rgba(8, 8, 14, .75);
+    --borda: #35314f;
+    --texto: #ece8f7;
+    --suave: #a29dbb;
+    --lavanda: #b79cf0;
+    --lavanda-clara: #d6c6ff;
+    --erro: #ff7a90;
+
+    --imagem-fundo:
+      url("https://github.com/Guzzzly/Catalogo-de-games/blob/main/Pagina%20inicial/pattern3.png?raw=true");
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background-color: var(--preto);
+    background-image:
+      linear-gradient(rgba(8, 8, 12, .35), rgba(8, 8, 12, .55)),
+      var(--imagem-fundo);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--texto);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    line-height: 1.5;
+  }
+
+  form {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background: var(--painel);
+    border: 1px solid var(--borda);
+    border-radius: 18px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 0 60px rgba(183, 156, 240, .18), 0 20px 50px rgba(0, 0, 0, .5);
+  }
+
+  .marca {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; font-size: 1.3rem; font-weight: 800; letter-spacing: .02em;
+  }
+  .marca .icone {
+    width: 28px; height: 28px; background: var(--lavanda); border-radius: 7px;
+    display: grid; place-items: center; color: #000; font-size: .95rem;
+  }
+
+  .titulo { text-align: center; }
+  .titulo h1 { font-size: 1.5rem; }
+  .titulo p { color: var(--suave); margin-top: 4px; }
+
+  .campo { display: flex; flex-direction: column; gap: 6px; }
+  label { font-size: .9rem; font-weight: 600; }
+
+  input[type="email"],
+  input[type="password"],
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    font: inherit;
+    color: var(--texto);
+    background: var(--campo);
+    border: 1.5px solid var(--borda);
+    border-radius: 10px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input::placeholder { color: var(--suave); opacity: .6; }
+  input:focus-visible {
+    outline: none;
+    border-color: var(--lavanda);
+    box-shadow: 0 0 0 4px rgba(183, 156, 240, .22);
+  }
+  input:user-invalid { border-color: var(--erro); }
+
+  .senha { position: relative; }
+  .senha input { padding-right: 88px; }
+  .alternar {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    padding: 6px 10px; font: inherit; font-size: .85rem; font-weight: 600;
+    color: var(--lavanda); background: none; border: 0; border-radius: 6px; cursor: pointer;
+  }
+  .alternar:focus-visible { outline: 2px solid var(--lavanda); }
+
+  a { color: var(--lavanda); text-decoration: none; font-weight: 600; }
+  a:hover { color: var(--lavanda-clara); text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--lavanda); outline-offset: 3px; border-radius: 4px; }
+
+  button.entrar {
+    padding: 13px 16px; font: inherit; font-weight: 800; color: #0a0814;
+    background: var(--lavanda); border: 0; border-radius: 10px; cursor: pointer;
+    box-shadow: 0 0 24px rgba(183, 156, 240, .35);
+    transition: background .15s, box-shadow .15s, transform .1s;
+  }
+  button.entrar:hover { background: var(--lavanda-clara); box-shadow: 0 0 32px rgba(183, 156, 240, .5); }
+  button.entrar:active { transform: translateY(1px); }
+  button.entrar:focus-visible { outline: 3px solid var(--lavanda-clara); outline-offset: 2px; }
+
+  .rodape { text-align: center; color: var(--suave); font-size: .9rem; }
+
+  @media (max-width: 480px) { form { padding: 32px 22px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+  <form action="#" method="post">
+    <div class="marca"><span class="icone" aria-hidden="true">▶</span>TrabalhoWEB</div>
+
+    <div class="titulo">
+      <h1>Entrar na conta</h1>
+      <p>Sua próxima partida começa aqui.</p>
+    </div>
+
+    <div class="campo">
+      <label for="email">E-mail</label>
+      <input type="email" id="email" name="email" placeholder="usuario@gmail.com" autocomplete="email" required>
+    </div>
+
+    <div class="campo">
+      <label for="senha">Senha</label>
+      <div class="senha">
+        <input type="password" id="senha" name="senha" placeholder="Digite sua senha" autocomplete="current-password" minlength="6" required>
+        <button type="button" class="alternar" id="alternar" aria-controls="senha">Mostrar</button>
+      </div>
+    </div>
+
+    <button type="submit" class="entrar">Entrar e jogar</button>
+
+    <p class="rodape">Novo por aqui? <a href="cadastro.html">Criar conta grátis</a></p>
+  </form>
+
+  <script>
+    const campo = document.getElementById("senha");
+    const botao = document.getElementById("alternar");
+    botao.addEventListener("click", () => {
+      const oculta = campo.type === "password";
+      campo.type = oculta ? "text" : "password";
+      botao.textContent = oculta ? "Ocultar" : "Mostrar";
+    });
+  </script>
+</body>
+</html>

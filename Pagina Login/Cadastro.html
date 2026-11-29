@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Criar conta | ProjetoWEB</title>
+<style>
+  :root {
+    --preto: #08080c;
+    --painel: rgba(14, 13, 22, .78);
+    --campo: rgba(8, 8, 14, .75);
+    --borda: #35314f;
+    --texto: #ece8f7;
+    --suave: #a29dbb;
+    --lavanda: #b79cf0;
+    --lavanda-clara: #d6c6ff;
+    --erro: #ff7a90;
+    --ok: #7fe0a8;
+
+    --imagem-fundo:
+      url("https://github.com/Guzzzly/Catalogo-de-games/blob/main/Pagina%20inicial/pattern3.png?raw=true");
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background-color: var(--preto);
+    background-image:
+      linear-gradient(rgba(8, 8, 12, .35), rgba(8, 8, 12, .55)),
+      var(--imagem-fundo);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--texto);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    line-height: 1.5;
+  }
+
+  form {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background: var(--painel);
+    border: 1px solid var(--borda);
+    border-radius: 18px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 0 60px rgba(183, 156, 240, .18), 0 20px 50px rgba(0, 0, 0, .5);
+  }
+
+  .marca {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; font-size: 1.3rem; font-weight: 800; letter-spacing: .02em;
+  }
+  .marca .icone {
+    width: 28px; height: 28px; background: var(--lavanda); border-radius: 7px;
+    display: grid; place-items: center; color: #000; font-size: .95rem;
+  }
+
+  .titulo { text-align: center; }
+  .titulo h1 { font-size: 1.5rem; }
+  .titulo p { color: var(--suave); margin-top: 4px; }
+
+  .campo { display: flex; flex-direction: column; gap: 6px; }
+  label { font-size: .9rem; font-weight: 600; }
+
+  input[type="email"],
+  input[type="password"],
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    font: inherit;
+    color: var(--texto);
+    background: var(--campo);
+    border: 1.5px solid var(--borda);
+    border-radius: 10px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input::placeholder { color: var(--suave); opacity: .6; }
+  input:focus-visible {
+    outline: none;
+    border-color: var(--lavanda);
+    box-shadow: 0 0 0 4px rgba(183, 156, 240, .22);
+  }
+  input:user-invalid { border-color: var(--erro); }
+
+  .senha { position: relative; }
+  .senha input { padding-right: 88px; }
+  .alternar {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    padding: 6px 10px; font: inherit; font-size: .85rem; font-weight: 600;
+    color: var(--lavanda); background: none; border: 0; border-radius: 6px; cursor: pointer;
+  }
+  .alternar:focus-visible { outline: 2px solid var(--lavanda); }
+
+  .dica { font-size: .8rem; color: var(--suave); }
+  .msg { font-size: .85rem; min-height: 1.2em; }
+  .msg.erro { color: var(--erro); }
+  .msg.ok { color: var(--ok); }
+
+  .termos { display: flex; align-items: flex-start; gap: 8px; font-size: .9rem; font-weight: 400; color: var(--suave); }
+  .termos input { width: 16px; height: 16px; margin-top: 3px; accent-color: var(--lavanda); }
+
+  a { color: var(--lavanda); text-decoration: none; font-weight: 600; }
+  a:hover { color: var(--lavanda-clara); text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--lavanda); outline-offset: 3px; border-radius: 4px; }
+
+  button.entrar {
+    padding: 13px 16px; font: inherit; font-weight: 800; color: #0a0814;
+    background: var(--lavanda); border: 0; border-radius: 10px; cursor: pointer;
+    box-shadow: 0 0 24px rgba(183, 156, 240, .35);
+    transition: background .15s, box-shadow .15s, transform .1s;
+  }
+  button.entrar:hover { background: var(--lavanda-clara); box-shadow: 0 0 32px rgba(183, 156, 240, .5); }
+  button.entrar:active { transform: translateY(1px); }
+  button.entrar:focus-visible { outline: 3px solid var(--lavanda-clara); outline-offset: 2px; }
+
+  .rodape { text-align: center; color: var(--suave); font-size: .9rem; }
+
+  @media (max-width: 480px) { form { padding: 32px 22px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+  <form id="cadastro" action="#" method="post" novalidate>
+    <div class="marca"><span class="icone" aria-hidden="true">▶</span>TrabalhoWEB</div>
+
+    <div class="titulo">
+      <h1>Criar conta</h1>
+      <p>Leva menos de um minuto.</p>
+    </div>
+
+    <div class="campo">
+      <label for="nome">Nome de usuário</label>
+      <input type="text" id="nome" name="nome" placeholder="Como quer ser chamado?" autocomplete="username" minlength="3" maxlength="20" required>
+    </div>
+
+    <div class="campo">
+      <label for="email">E-mail</label>
+      <input type="email" id="email" name="email" placeholder="usuario@gmail.com" autocomplete="email" required>
+    </div>
+
+    <div class="campo">
+      <label for="senha">Senha</label>
+      <div class="senha">
+        <input type="password" id="senha" name="senha" placeholder="Mínimo de 6 caracteres" autocomplete="new-password" minlength="6" required>
+        <button type="button" class="alternar" id="alternar" aria-controls="senha">Mostrar</button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label for="confirmar">Confirmar senha</label>
+      <input type="password" id="confirmar" name="confirmar" placeholder="Repita a senha" autocomplete="new-password" required>
+      <p class="msg" id="msg" role="alert" aria-live="polite"></p>
+    </div>
+
+    <label class="termos">
+      <input type="checkbox" id="termos" name="termos" required>
+      <span>Li e aceito os <a href="#">termos de uso</a>.</span>
+    </label>
+
+    <button type="submit" class="entrar">Criar conta</button>
+
+    <p class="rodape">Já tem conta? <a href="login.html">Entrar</a></p>
+  </form>
+
+  <script>
+    const form = document.getElementById("cadastro");
+    const senha = document.getElementById("senha");
+    const confirmar = document.getElementById("confirmar");
+    const msg = document.getElementById("msg");
+    const botao = document.getElementById("alternar");
+
+    botao.addEventListener("click", () => {
+      const oculta = senha.type === "password";
+      senha.type = confirmar.type = oculta ? "text" : "password";
+      botao.textContent = oculta ? "Ocultar" : "Mostrar";
+    });
+
+
+    function conferirSenhas() {
+      if (!confirmar.value) { msg.textContent = ""; msg.className = "msg"; return true; }
+      const iguais = senha.value === confirmar.value;
+      msg.textContent = iguais ? "As senhas coincidem." : "As senhas não coincidem.";
+      msg.className = "msg " + (iguais ? "ok" : "erro");
+      return iguais;
+    }
+    senha.addEventListener("input", conferirSenhas);
+    confirmar.addEventListener("input", conferirSenhas);
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      if (!conferirSenhas()) {
+        confirmar.focus();
+        return;
+      }
+
+      const dados = {
+        nome: form.nome.value.trim(),
+        email: form.email.value.trim(),
+        senha: senha.value
+      };
+      console.log("Cadastro pronto para envio:", { ...dados, senha: "***" });
+      msg.textContent = "Conta criada! Redirecionando...";
+      msg.className = "msg ok";
+    });
+  </script>
+</body>
+</html>
