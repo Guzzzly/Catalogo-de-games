@@ -1,0 +1,146 @@
+:root {
+  --preto: #08080c;
+  --painel: rgba(14, 13, 22, .78);
+  --campo: rgba(8, 8, 14, .75);
+  --borda: #35314f;
+  --texto: #ece8f7;
+  --suave: #a29dbb;
+  --lavanda: #b79cf0;
+  --lavanda-clara: #d6c6ff;
+  --erro: #ff7a90;
+  --ok: #7fe0a8;
+
+  --imagem-fundo:
+    url("https://github.com/Guzzzly/Catalogo-de-games/blob/main/Pagina%20inicial/pattern3.png?raw=true");
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  padding: 24px;
+  background-color: var(--preto);
+  background-image:
+    linear-gradient(rgba(8, 8, 12, .35), rgba(8, 8, 12, .55)),
+    var(--imagem-fundo);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: var(--texto);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+.conteudo {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: 18px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 0 60px rgba(183, 156, 240, .18), 0 20px 50px rgba(0, 0, 0, .5);
+}
+.marca {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 1.3rem; font-weight: 800; letter-spacing: .02em;
+}
+.marca .icone {
+  width: 28px; height: 28px; background: var(--lavanda); border-radius: 7px;
+  display: grid; place-items: center; color: #000; font-size: .95rem;
+}
+.marca small { color: var(--suave); font-weight: 600; font-size: .9rem; margin-left: 4px; }
+
+
+section {
+  padding: 28px 32px;
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: 18px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 0 60px rgba(183, 156, 240, .18), 0 20px 50px rgba(0, 0, 0, .5);
+}
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.15rem; margin-bottom: 16px; }
+
+
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+.cartao {
+  padding: 18px;
+  background: var(--campo);
+  border: 1.5px solid var(--borda);
+  border-radius: 12px;
+}
+.cartao span { display: block; color: var(--suave); font-size: .9rem; font-weight: 600; }
+.cartao strong { display: block; margin-top: 4px; font-size: 2rem; color: var(--lavanda-clara); }
+.cartao.online strong { color: var(--ok); }
+
+
+.lista { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.lista li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--campo);
+  border: 1.5px solid var(--borda);
+  border-radius: 10px;
+}
+
+.status {
+  padding: 3px 12px;
+  font-size: .8rem;
+  font-weight: 700;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+.status.ativo { color: var(--ok); background: rgba(127, 224, 168, .1); }
+.status.banido { color: var(--erro); background: rgba(255, 122, 144, .1); }
+
+
+a { color: var(--lavanda); text-decoration: none; font-weight: 600; }
+a:hover { color: var(--lavanda-clara); text-decoration: underline; }
+a:focus-visible { outline: 2px solid var(--lavanda); outline-offset: 3px; border-radius: 4px; }
+
+button.entrar {
+  margin-top: 18px;
+  padding: 13px 22px;
+  font: inherit;
+  font-weight: 800;
+  color: #0a0814;
+  background: var(--lavanda);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 0 24px rgba(183, 156, 240, .35);
+  transition: background .15s, box-shadow .15s, transform .1s;
+}
+button.entrar:hover { background: var(--lavanda-clara); box-shadow: 0 0 32px rgba(183, 156, 240, .5); }
+button.entrar:active { transform: translateY(1px); }
+button.entrar:focus-visible { outline: 3px solid var(--lavanda-clara); outline-offset: 2px; }
+
+@media (max-width: 480px) {
+  header, section { padding: 20px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
