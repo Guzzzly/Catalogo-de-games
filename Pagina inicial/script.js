@@ -1,42 +1,40 @@
-// cria as listas com categorias e jogos.
-const categorias = ["Terror/Horror", "Ação/Aventura", "Esportes", "RPG"];
-const jogos = [];
+// ===== PÁGINA INICIAL =====
+// Busca os jogos na API (/api/jogos) e monta as seções de slider.
 
-// cria 7 jogos place holder para cada categoria, sendo os 2 primeiros como destaque.
-categorias.forEach((categoria, c) => {
-    for (let i = 1; i <= 7; i++) {
-        jogos.push({
-            id: c * 10 + i,
-            nome: `Jogo ${i}`,
-            imagem: "",              
-            categoria: categoria,
-            destaque: i <= 2
-        });
-    }
-});
+const CAMINHO_DETALHE = "/catalogo/index.html"; // página de detalhe do jogo
+const QTD_DESTAQUES = 6;
 
-// variavel para o caminho da tela de detalhe, que será usado na criação dos cards.
-const CAMINHO_DETALHE = "../Tela catalogo/index.html";
+const catalogo = document.getElementById("catalogo");
+const caixa = document.getElementById("caixatexto");
+const semResultados = document.getElementById("sem-resultados");
 
+// Protege contra HTML vindo do banco (a área admin vai cadastrar textos livres).
+function esc(texto) {
+    return String(texto ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
 
-// função para criar o card de cada jogo, com ou sem imagem no html.
+// ===== CRIAÇÃO DOS CARDS E SEÇÕES =====
 function criarCard(jogo) {
-    const capa = jogo.imagem
-        ? `<img src="${jogo.imagem}" class="game-card-img" alt="${jogo.nome}">`
+    const capa = jogo.capa
+        ? `<img src="${esc(jogo.capa)}" class="game-card-img" alt="${esc(jogo.nome)}" loading="lazy">`
         : `<div class="game-card-img placeholder">Capa</div>`;
 
     return `
-        <a class="game-card" href="${CAMINHO_DETALHE}?id=${jogo.id}" data-nome="${jogo.nome.toLowerCase()}">
+        <a class="game-card" href="${CAMINHO_DETALHE}?id=${encodeURIComponent(jogo.id)}" data-nome="${esc(String(jogo.nome).toLowerCase())}">
             ${capa}
-            <h3>${jogo.nome}</h3>
+            <h3>${esc(jogo.nome)}</h3>
         </a>`;
 }
 
-// função para criar a seção de cada categoria, com o título e a lista de cards.
-function criarSecao(titulo, lista, tag) {
+function criarSecao(titulo, lista, tag, classeExtra) {
     return `
-        <div class="secao">
-            <${tag} class="secao-titulo">${titulo}</${tag}>
+        <div class="secao ${classeExtra}">
+            <${tag} class="secao-titulo">${esc(titulo)}</${tag}>
             <section class="slider">
                 <button class="arrow prev" type="button" aria-label="Anterior">&#10094;</button>
                 <div class="rail">${lista.map(criarCard).join("")}</div>
@@ -45,17 +43,45 @@ function criarSecao(titulo, lista, tag) {
         </div>`;
 }
 
-// cria o html do catálogo, com a seção de destaque e as seções de cada categoria.
-const catalogo = document.getElementById("catalogo");
+function montarCatalogo(jogos) {
+    if (jogos.length === 0) {
+        catalogo.innerHTML = `<p class="aviso">Nenhum jogo cadastrado ainda.</p>`;
+        return;
+    }
 
-let html = criarSecao("Jogos em destaque", jogos.filter(j => j.destaque), "h2");
-html += `<h2 class="grupo-titulo">Jogos por categoria</h2>`;
-categorias.forEach(cat => {
-    html += criarSecao(cat, jogos.filter(j => j.categoria === cat), "h3");
-});
-catalogo.innerHTML = html;
+    // Os destaques são os jogos mais bem avaliados (jogo sem nota fica por último).
+    const destaques = [...jogos]
+        .sort((a, b) => (Number(b.nota) || 0) - (Number(a.nota) || 0))
+        .slice(0, QTD_DESTAQUES);
 
-// adiciona o evento de clique nas setas para rolar a lista de cards.
+    // As categorias vêm dos próprios dados: novo gênero no banco = nova seção.
+    const categorias = [...new Set(jogos.map(j => j.genero))];
+
+    let html = criarSecao("Jogos em destaque", destaques, "h2", "secao-destaque");
+    html += `<h2 class="grupo-titulo">Jogos por categoria</h2>`;
+    categorias.forEach(cat => {
+        const lista = jogos.filter(j => j.genero === cat);
+        html += criarSecao(cat, lista, "h3", "secao-categoria");
+    });
+
+    catalogo.innerHTML = html;
+}
+
+// ===== CARREGAR DA API =====
+async function iniciar() {
+    catalogo.innerHTML = `<p class="aviso">Carregando jogos...</p>`;
+
+    try {
+        const resposta = await fetch("/api/jogos");
+        if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+        montarCatalogo(await resposta.json());
+    } catch (erro) {
+        console.error("Falha ao carregar os jogos:", erro);
+        catalogo.innerHTML = `<p class="aviso">Não foi possível carregar os jogos. Tente novamente em instantes.</p>`;
+    }
+}
+
+// ===== SETAS =====
 catalogo.addEventListener("click", (e) => {
     const seta = e.target.closest(".arrow");
     if (!seta) return;
@@ -65,10 +91,17 @@ catalogo.addEventListener("click", (e) => {
     rail.scrollBy({ left: direcao * rail.clientWidth * 0.8, behavior: "smooth" });
 });
 
-// adiciona o evento de input na caixa de pesquisa para filtrar os jogos por nome.
-const caixa = document.getElementById("caixatexto");
-const semResultados = document.getElementById("sem-resultados");
+// ===== CAPA QUE NÃO CARREGA =====
+// (o evento "error" não "borbulha", por isso o true no final)
+catalogo.addEventListener("error", (e) => {
+    if (e.target.tagName !== "IMG") return;
+    const aviso = document.createElement("div");
+    aviso.className = "game-card-img placeholder";
+    aviso.textContent = "Capa";
+    e.target.replaceWith(aviso);
+}, true);
 
+// ===== BUSCA =====
 caixa.addEventListener("input", () => {
     const termo = caixa.value.trim().toLowerCase();
     let totalVisiveis = 0;
@@ -79,13 +112,18 @@ caixa.addEventListener("input", () => {
         if (mostra) totalVisiveis++;
     });
 
-    // esconde seções que ficaram sem nenhum card
+    // esconde as seções que ficaram sem nenhum card
     document.querySelectorAll(".secao").forEach(secao => {
         secao.hidden = !secao.querySelector(".game-card:not([hidden])");
     });
 
-    document.querySelector(".grupo-titulo").hidden = termo !== "" &&
-        ![...document.querySelectorAll(".secao")].slice(1).some(s => !s.hidden);
+    // o título "Jogos por categoria" some se nenhuma categoria sobrou
+    const titulo = document.querySelector(".grupo-titulo");
+    if (titulo) {
+        titulo.hidden = ![...document.querySelectorAll(".secao-categoria")].some(s => !s.hidden);
+    }
 
     semResultados.hidden = totalVisiveis > 0;
 });
+
+iniciar();
