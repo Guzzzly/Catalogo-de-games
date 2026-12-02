@@ -1,33 +1,191 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Painel Admin</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Admin | TrabalhoWEB</title>
+<link rel="stylesheet" href="Estilização.css">
 </head>
 <body>
+  <div class="conteudo">
 
-    <h1>🎮 Painel Admin</h1>
+    <header>
+      <div class="marca">
+        <span class="icone" aria-hidden="true">▶</span>Bem-vindo de volta
+      </div>
+      <a href="login.html">Sair</a>
+    </header>
 
-    <h2>Dashboard</h2>
-    <p>Usuários: 150</p>
-    <p>Jogos: 12</p>
-    <p>Online: 8</p>
+    <section>
+      <h2>Dashboard</h2>
+      <div class="cartoes">
+        <div class="cartao"><span>Total de jogos</span><strong id="total">0</strong></div>
+        <div class="cartao ativos"><span>Jogos ativos</span><strong id="ativos">0</strong></div>
+        <div class="cartao"><span>Jogos inativos</span><strong id="inativos">0</strong></div>
+      </div>
+    </section>
 
-    <h2>Usuários</h2>
-    <ul>
-        <li>João - Ativo</li>
-        <li>Maria - Ativo</li>
-        <li>Pedro - Banido</li>
-    </ul>
+    <section>
+      <h2>Cadastrar jogo</h2>
+      <form id="form-jogo" novalidate>
+        <div class="campo">
+          <label for="nome">Nome do jogo</label>
+          <input type="text" id="nome" name="nome" placeholder="Ex.: Minecraft" maxlength="60" required>
+        </div>
 
-    <h2>Jogos</h2>
-    <ul>
-        <li>Minecraft</li>
-        <li>Roblox</li>
-        <li>Genshin Impact</li>
-    </ul>
+        <div class="campo">
+          <label for="imagem">Link da imagem (capa)</label>
+          <input type="url" id="imagem" name="imagem" placeholder="https://exemplo.com/capa.jpg">
+        </div>
 
-    <button>Adicionar Jogo</button>
+        <div class="campo">
+          <label for="descricao">Descrição</label>
+          <textarea id="descricao" name="descricao" placeholder="Descreva o jogo nos detalhes." maxlength="300"></textarea>
+        </div>
 
+        <p class="msg" id="msg" role="alert" aria-live="polite"></p>
+        <button type="submit" class="entrar">Cadastrar jogo</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Jogos no site</h2>
+      <ul class="lista" id="lista"></ul>
+    </section>
+
+  </div>
+
+  <script>
+    const CHAVE = "trabalhoweb_jogos";
+
+    const padrao = [
+      { id: 1, nome: "Minecraft", imagem: "", descricao: "Construa, explore e sobreviva em um mundo de blocos.", ativo: true },
+      { id: 2, nome: "Roblox", imagem: "", descricao: "Plataforma com milhares de jogos criados pela comunidade.", ativo: true },
+      { id: 3, nome: "Genshin Impact", imagem: "", descricao: "Jogo para uma experiencia única, RPG de qualidade", ativo: false }
+    ];
+
+    function carregar() {
+      try {
+        const salvo = localStorage.getItem(CHAVE);
+        if (salvo) return JSON.parse(salvo);
+      } catch (e) {}
+      return padrao.slice();
+    }
+    function salvar() {
+      try { localStorage.setItem(CHAVE, JSON.stringify(jogos)); } catch (e) {}
+    }
+
+    let jogos = carregar();
+
+    const lista = document.getElementById("lista");
+    const form = document.getElementById("form-jogo");
+    const msg = document.getElementById("msg");
+
+    function mostrar(texto, tipo) {
+      msg.textContent = texto;
+      msg.className = "msg " + (tipo || "");
+    }
+
+    function atualizarDashboard() {
+      const ativos = jogos.filter(j => j.ativo).length;
+      document.getElementById("total").textContent = jogos.length;
+      document.getElementById("ativos").textContent = ativos;
+      document.getElementById("inativos").textContent = jogos.length - ativos;
+    }
+
+   
+    function criarCapa(url) {
+      if (!url) return null;
+      const img = document.createElement("img");
+      img.className = "capa";
+      img.alt = "";
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
+      img.src = url;
+      img.addEventListener("error", () => img.remove());
+      return img;
+    }
+
+    function desenharLista() {
+      lista.innerHTML = "";
+
+      if (jogos.length === 0) {
+        const vazio = document.createElement("li");
+        vazio.className = "vazio";
+        vazio.textContent = "Nenhum jogo cadastrado ainda.";
+        lista.appendChild(vazio);
+        return;
+      }
+
+      jogos.forEach(jogo => {
+        const li = document.createElement("li");
+
+        const wrap = document.createElement("div");
+        wrap.className = "jogo";
+
+        const capa = criarCapa(jogo.imagem);
+
+        const info = document.createElement("div");
+        info.className = "info";
+        const nome = document.createElement("strong");
+        nome.textContent = jogo.nome;
+        info.append(nome);
+        if (jogo.descricao) {
+          const desc = document.createElement("span");
+          desc.className = "desc";
+          desc.textContent = jogo.descricao;
+          info.appendChild(desc);
+        }
+        if (capa) wrap.appendChild(capa);
+        wrap.appendChild(info);
+
+        const acoes = document.createElement("div");
+        acoes.className = "acoes";
+        const status = document.createElement("span");
+        status.className = "status " + (jogo.ativo ? "ativo" : "inativo");
+        status.textContent = jogo.ativo ? "Ativo" : "Inativo";
+        acoes.append(status);
+
+        li.append(wrap, acoes);
+        lista.appendChild(li);
+      });
+    }
+
+    function atualizar() {
+      atualizarDashboard();
+      desenharLista();
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const nome = form.nome.value.trim();
+      const imagem = form.imagem.value.trim();
+      const descricao = form.descricao.value.trim();
+
+      if (!nome) {
+        mostrar("Preencha o nome do jogo.", "erro");
+        return;
+      }
+      if (imagem && !/^https?:\/\//i.test(imagem)) {
+        mostrar("O link da imagem precisa começar com http:// ou https://", "erro");
+        return;
+      }
+      if (jogos.some(j => j.nome.toLowerCase() === nome.toLowerCase())) {
+        mostrar("Esse jogo já está cadastrado.", "erro");
+        return;
+      }
+
+      const novoId = jogos.reduce((maior, j) => Math.max(maior, j.id), 0) + 1;
+      jogos.push({ id: novoId, nome, imagem, descricao, ativo: true });
+      salvar();
+      atualizar();
+
+      form.reset();
+      mostrar("Jogo cadastrado com sucesso!", "ok");
+    });
+
+    atualizar();
+  </script>
 </body>
 </html>
