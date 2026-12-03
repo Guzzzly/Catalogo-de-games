@@ -1,14 +1,14 @@
-// ===== PÁGINA INICIAL =====
-// Busca os jogos na API (/api/jogos) e monta as seções de slider.
+//página inicial
+//busca os jogos na api e monta as seções com os sliders
 
-const CAMINHO_DETALHE = "/catalogo/index.html"; // página de detalhe do jogo
+const CAMINHO_DETALHE = "/catalogo/index.html"; //página dedicada do jogo
 const QTD_DESTAQUES = 6;
 
 const catalogo = document.getElementById("catalogo");
 const caixa = document.getElementById("caixatexto");
 const semResultados = document.getElementById("sem-resultados");
 
-// Protege contra HTML vindo do banco (a área admin vai cadastrar textos livres).
+//troca os caracteres especiais do texto que vem do banco porque a área admin vai cadastrar texto livre
 function esc(texto) {
     return String(texto ?? "")
         .replace(/&/g, "&amp;")
@@ -18,7 +18,7 @@ function esc(texto) {
         .replace(/'/g, "&#39;");
 }
 
-// ===== CRIAÇÃO DOS CARDS E SEÇÕES =====
+//monta os cards e as seções
 function criarCard(jogo) {
     const capa = jogo.capa
         ? `<img src="${esc(jogo.capa)}" class="game-card-img" alt="${esc(jogo.nome)}" loading="lazy">`
@@ -49,12 +49,12 @@ function montarCatalogo(jogos) {
         return;
     }
 
-    // Os destaques são os jogos mais bem avaliados (jogo sem nota fica por último).
+    //os destaques são os jogos com maior nota e quem não tem nota fica por último
     const destaques = [...jogos]
         .sort((a, b) => (Number(b.nota) || 0) - (Number(a.nota) || 0))
         .slice(0, QTD_DESTAQUES);
 
-    // As categorias vêm dos próprios dados: novo gênero no banco = nova seção.
+    //as categorias vem dos dados do banco então gênero novo cria seção nova
     const categorias = [...new Set(jogos.map(j => j.genero))];
 
     let html = criarSecao("Jogos em destaque", destaques, "h2", "secao-destaque");
@@ -67,7 +67,7 @@ function montarCatalogo(jogos) {
     catalogo.innerHTML = html;
 }
 
-// ===== CARREGAR DA API =====
+//pega os jogos da api
 async function iniciar() {
     catalogo.innerHTML = `<p class="aviso">Carregando jogos...</p>`;
 
@@ -81,7 +81,7 @@ async function iniciar() {
     }
 }
 
-// ===== SETAS =====
+//setas do slider
 catalogo.addEventListener("click", (e) => {
     const seta = e.target.closest(".arrow");
     if (!seta) return;
@@ -91,8 +91,8 @@ catalogo.addEventListener("click", (e) => {
     rail.scrollBy({ left: direcao * rail.clientWidth * 0.8, behavior: "smooth" });
 });
 
-// ===== CAPA QUE NÃO CARREGA =====
-// (o evento "error" não "borbulha", por isso o true no final)
+//se a capa não carregar troca por um quadrado escrito capa
+//o evento error não sobe pro elemento pai por isso o true no final
 catalogo.addEventListener("error", (e) => {
     if (e.target.tagName !== "IMG") return;
     const aviso = document.createElement("div");
@@ -101,7 +101,7 @@ catalogo.addEventListener("error", (e) => {
     e.target.replaceWith(aviso);
 }, true);
 
-// ===== BUSCA =====
+//busca pelo nome
 caixa.addEventListener("input", () => {
     const termo = caixa.value.trim().toLowerCase();
     let totalVisiveis = 0;
@@ -112,12 +112,12 @@ caixa.addEventListener("input", () => {
         if (mostra) totalVisiveis++;
     });
 
-    // esconde as seções que ficaram sem nenhum card
+    //esconde as seções que ficaram vazias
     document.querySelectorAll(".secao").forEach(secao => {
         secao.hidden = !secao.querySelector(".game-card:not([hidden])");
     });
 
-    // o título "Jogos por categoria" some se nenhuma categoria sobrou
+    //se não sobrou nenhuma categoria esconde o título jogos por categoria
     const titulo = document.querySelector(".grupo-titulo");
     if (titulo) {
         titulo.hidden = ![...document.querySelectorAll(".secao-categoria")].some(s => !s.hidden);

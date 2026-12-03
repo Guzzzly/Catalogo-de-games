@@ -1,191 +1,128 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel Admin | TrabalhoWEB</title>
-<link rel="stylesheet" href="Estilização.css">
-</head>
-<body>
-  <div class="conteudo">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="style.css">
+        <title>Painel admin | Gatálogo</title>
+    </head>
+    <body>
+        <header>
+            <div id="header1">
+                <img src="/home/logo-gat%C3%A1logo.png" alt="Logo do Gatalogo" id="logo">
+                <a href="/home/index.html" id="textbox">Gatalogo.</a>
+                <span id="selo">Painel admin</span>
+                <a href="/home/index.html" id="acess">Ver site</a>
+            </div>
+        </header>
 
-    <header>
-      <div class="marca">
-        <span class="icone" aria-hidden="true">▶</span>Bem-vindo de volta
-      </div>
-      <a href="login.html">Sair</a>
-    </header>
+        <main id="painel">
 
-    <section>
-      <h2>Dashboard</h2>
-      <div class="cartoes">
-        <div class="cartao"><span>Total de jogos</span><strong id="total">0</strong></div>
-        <div class="cartao ativos"><span>Jogos ativos</span><strong id="ativos">0</strong></div>
-        <div class="cartao"><span>Jogos inativos</span><strong id="inativos">0</strong></div>
-      </div>
-    </section>
+            <section class="bloco">
+                <h2>Dashboard</h2>
+                <div class="cartoes">
+                    <div class="cartao"><span>Total de jogos</span><strong id="total">0</strong></div>
+                    <div class="cartao cartao-ativo"><span>Jogos ativos</span><strong id="ativos">0</strong></div>
+                    <div class="cartao cartao-inativo"><span>Jogos inativos</span><strong id="inativos">0</strong></div>
+                </div>
+            </section>
 
-    <section>
-      <h2>Cadastrar jogo</h2>
-      <form id="form-jogo" novalidate>
-        <div class="campo">
-          <label for="nome">Nome do jogo</label>
-          <input type="text" id="nome" name="nome" placeholder="Ex.: Minecraft" maxlength="60" required>
-        </div>
+            <section class="bloco">
+                <h2 id="titulo-form">Cadastrar jogo</h2>
+                <form id="form-jogo" novalidate>
+                    <div class="grade">
+                        <div class="campo">
+                            <label for="nome">Nome do jogo *</label>
+                            <input type="text" id="nome" name="nome" maxlength="150" placeholder="Ex.: Elden Ring" required>
+                        </div>
+                        <div class="campo">
+                            <label for="genero">Gênero *</label>
+                            <input type="text" id="genero" name="genero" maxlength="50" list="lista-generos" placeholder="Ex.: RPG" required>
+                            <datalist id="lista-generos"></datalist>
+                        </div>
 
-        <div class="campo">
-          <label for="imagem">Link da imagem (capa)</label>
-          <input type="url" id="imagem" name="imagem" placeholder="https://exemplo.com/capa.jpg">
-        </div>
+                        <div class="campo campo-largo">
+                            <label for="subtitulo">Subtítulo</label>
+                            <input type="text" id="subtitulo" name="subtitulo" maxlength="200" placeholder="Ex.: Torne-se o Lorde Pináculo">
+                        </div>
 
-        <div class="campo">
-          <label for="descricao">Descrição</label>
-          <textarea id="descricao" name="descricao" placeholder="Descreva o jogo nos detalhes." maxlength="300"></textarea>
-        </div>
+                        <div class="campo">
+                            <label for="valor">Valor (R$)</label>
+                            <input type="number" id="valor" name="valor" min="0" step="0.01" placeholder="0 para jogo grátis">
+                        </div>
+                        <div class="campo">
+                            <label for="nota">Nota (0 a 10)</label>
+                            <input type="number" id="nota" name="nota" min="0" max="10" step="0.1" placeholder="Deixe vazio se não tiver">
+                        </div>
 
-        <p class="msg" id="msg" role="alert" aria-live="polite"></p>
-        <button type="submit" class="entrar">Cadastrar jogo</button>
-      </form>
-    </section>
+                        <div class="campo">
+                            <label for="desenvolvedora">Desenvolvedora</label>
+                            <input type="text" id="desenvolvedora" name="desenvolvedora" maxlength="100">
+                        </div>
+                        <div class="campo">
+                            <label for="publisher">Publisher</label>
+                            <input type="text" id="publisher" name="publisher" maxlength="100">
+                        </div>
 
-    <section>
-      <h2>Jogos no site</h2>
-      <ul class="lista" id="lista"></ul>
-    </section>
+                        <div class="campo campo-largo">
+                            <label for="plataformas">Plataformas</label>
+                            <input type="text" id="plataformas" name="plataformas" placeholder="Separe por vírgula. Ex.: PC, PlayStation 5, Xbox Series X/S">
+                        </div>
 
-  </div>
+                        <div class="campo campo-largo">
+                            <label for="capa">Link da capa</label>
+                            <input type="text" id="capa" name="capa" placeholder="https://exemplo.com/capa.jpg">
+                        </div>
 
-  <script>
-    const CHAVE = "trabalhoweb_jogos";
+                        <div class="campo campo-largo">
+                            <label for="screenshots">Links das screenshots</label>
+                            <textarea id="screenshots" name="screenshots" rows="3" placeholder="Um link por linha"></textarea>
+                        </div>
 
-    const padrao = [
-      { id: 1, nome: "Minecraft", imagem: "", descricao: "Construa, explore e sobreviva em um mundo de blocos.", ativo: true },
-      { id: 2, nome: "Roblox", imagem: "", descricao: "Plataforma com milhares de jogos criados pela comunidade.", ativo: true },
-      { id: 3, nome: "Genshin Impact", imagem: "", descricao: "Jogo para uma experiencia única, RPG de qualidade", ativo: false }
-    ];
+                        <div class="campo campo-largo">
+                            <label for="descricao">Descrição</label>
+                            <textarea id="descricao" name="descricao" rows="4" placeholder="Fale sobre o jogo"></textarea>
+                        </div>
+                    </div>
 
-    function carregar() {
-      try {
-        const salvo = localStorage.getItem(CHAVE);
-        if (salvo) return JSON.parse(salvo);
-      } catch (e) {}
-      return padrao.slice();
-    }
-    function salvar() {
-      try { localStorage.setItem(CHAVE, JSON.stringify(jogos)); } catch (e) {}
-    }
+                    <label class="check" for="ativo">
+                        <input type="checkbox" id="ativo" name="ativo" checked>
+                        Jogo ativo (aparece no site)
+                    </label>
 
-    let jogos = carregar();
+                    <p class="msg" id="msg" role="alert" aria-live="polite"></p>
 
-    const lista = document.getElementById("lista");
-    const form = document.getElementById("form-jogo");
-    const msg = document.getElementById("msg");
+                    <div class="botoes">
+                        <button type="submit" class="botao" id="btn-salvar">Cadastrar jogo</button>
+                        <button type="button" class="botao secundario" id="btn-cancelar" hidden>Cancelar edição</button>
+                    </div>
+                </form>
+            </section>
 
-    function mostrar(texto, tipo) {
-      msg.textContent = texto;
-      msg.className = "msg " + (tipo || "");
-    }
+            <section class="bloco">
+                <h2>Jogos cadastrados</h2>
+                <div class="filtros">
+                    <input type="search" id="busca" placeholder="Buscar pelo nome..." autocomplete="off">
+                    <select id="filtro-status">
+                        <option value="todos">Todos</option>
+                        <option value="ativos">Só ativos</option>
+                        <option value="inativos">Só inativos</option>
+                    </select>
+                </div>
+                <ul id="lista"></ul>
+            </section>
 
-    function atualizarDashboard() {
-      const ativos = jogos.filter(j => j.ativo).length;
-      document.getElementById("total").textContent = jogos.length;
-      document.getElementById("ativos").textContent = ativos;
-      document.getElementById("inativos").textContent = jogos.length - ativos;
-    }
+        </main>
 
-   
-    function criarCapa(url) {
-      if (!url) return null;
-      const img = document.createElement("img");
-      img.className = "capa";
-      img.alt = "";
-      img.loading = "lazy";
-      img.referrerPolicy = "no-referrer";
-      img.src = url;
-      img.addEventListener("error", () => img.remove());
-      return img;
-    }
+        <footer>
+            <div id="footer1">
+                <h2>Entre em contato</h2>
+                <p>Email: emailfake@gatalogo.com</p>
+                <p>&copy; 2026 Gatalogo. Todos os direitos reservados.</p>
+                <p>Desenvolvido por: <a href="https://github.com/Guzzzly" target="_blank">@Guzzzly | Gustavo S. Nunes</a> e <a href="https://github.com/carinefaes09" target="_blank">@Carinefaes09 | Carine Oliveira</a></p>
+            </div>
+        </footer>
 
-    function desenharLista() {
-      lista.innerHTML = "";
-
-      if (jogos.length === 0) {
-        const vazio = document.createElement("li");
-        vazio.className = "vazio";
-        vazio.textContent = "Nenhum jogo cadastrado ainda.";
-        lista.appendChild(vazio);
-        return;
-      }
-
-      jogos.forEach(jogo => {
-        const li = document.createElement("li");
-
-        const wrap = document.createElement("div");
-        wrap.className = "jogo";
-
-        const capa = criarCapa(jogo.imagem);
-
-        const info = document.createElement("div");
-        info.className = "info";
-        const nome = document.createElement("strong");
-        nome.textContent = jogo.nome;
-        info.append(nome);
-        if (jogo.descricao) {
-          const desc = document.createElement("span");
-          desc.className = "desc";
-          desc.textContent = jogo.descricao;
-          info.appendChild(desc);
-        }
-        if (capa) wrap.appendChild(capa);
-        wrap.appendChild(info);
-
-        const acoes = document.createElement("div");
-        acoes.className = "acoes";
-        const status = document.createElement("span");
-        status.className = "status " + (jogo.ativo ? "ativo" : "inativo");
-        status.textContent = jogo.ativo ? "Ativo" : "Inativo";
-        acoes.append(status);
-
-        li.append(wrap, acoes);
-        lista.appendChild(li);
-      });
-    }
-
-    function atualizar() {
-      atualizarDashboard();
-      desenharLista();
-    }
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-
-      const nome = form.nome.value.trim();
-      const imagem = form.imagem.value.trim();
-      const descricao = form.descricao.value.trim();
-
-      if (!nome) {
-        mostrar("Preencha o nome do jogo.", "erro");
-        return;
-      }
-      if (imagem && !/^https?:\/\//i.test(imagem)) {
-        mostrar("O link da imagem precisa começar com http:// ou https://", "erro");
-        return;
-      }
-      if (jogos.some(j => j.nome.toLowerCase() === nome.toLowerCase())) {
-        mostrar("Esse jogo já está cadastrado.", "erro");
-        return;
-      }
-
-      const novoId = jogos.reduce((maior, j) => Math.max(maior, j.id), 0) + 1;
-      jogos.push({ id: novoId, nome, imagem, descricao, ativo: true });
-      salvar();
-      atualizar();
-
-      form.reset();
-      mostrar("Jogo cadastrado com sucesso!", "ok");
-    });
-
-    atualizar();
-  </script>
-</body>
+        <script src="script.js"></script>
+    </body>
 </html>
