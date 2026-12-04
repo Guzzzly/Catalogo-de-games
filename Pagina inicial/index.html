@@ -11,7 +11,7 @@
             <div id="header1">
                 <img src="logo-gatálogo.png" alt="Logo do Gatalogo" id="logo">
                 <h1 id="textbox">Gatalogo.</h1>
-                <button id="acess" onclick="window.location.href='/login/Login.html'">Entrar</button>
+                <button id="acess" type="button">Entrar</button>
             </div>
         </header>
         <div id="Banner">
@@ -31,6 +31,20 @@
         </div>
         <div id="catalogo"></div>
         <p id="sem-resultados" hidden>Nenhum jogo encontrado.</p>
+        <div id="modal-login" class="modal" hidden>
+            <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+                <button type="button" class="modal-fechar" id="modal-fechar" aria-label="Fechar">&times;</button>
+                <h2 id="modal-titulo">Acesso do administrador</h2>
+                <form id="form-login" novalidate>
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" autocomplete="username" placeholder="admin@gatalogo.com">
+                    <label for="login-senha">Senha</label>
+                    <input type="password" id="login-senha" autocomplete="current-password" placeholder="Sua senha">
+                    <p class="msg-login" id="msg-login" role="alert" aria-live="polite"></p>
+                    <button type="submit" class="botao-login" id="btn-login">Entrar</button>
+                </form>
+            </div>
+        </div>
         <footer>
             <div id="footer1">
                 <h2>Entre em contato</h2>

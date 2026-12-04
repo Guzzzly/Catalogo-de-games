@@ -48,6 +48,12 @@ async function chamar(url, metodo, corpo) {
     const resposta = await fetch(url, opcoes);
     if (resposta.status === 204) return null;
 
+    //sessão expirou ou foi derrubada: volta pra home
+    if (resposta.status === 401) {
+        window.location.href = "/home/index.html";
+        throw new Error("Sessão expirada");
+    }
+
     const dados = await resposta.json().catch(() => ({}));
     if (!resposta.ok) throw new Error(dados.erro || `Erro ${resposta.status}`);
     return dados;
@@ -275,6 +281,12 @@ lista.addEventListener("click", async (e) => {
         mostrar(erro.message, "erro");
         botao.disabled = false;
     }
+});
+
+//botão sair
+document.getElementById("sair").addEventListener("click", async () => {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    window.location.href = "/home/index.html";
 });
 
 carregar();

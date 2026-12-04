@@ -398,3 +398,23 @@ footer a {
         display: none;
     }
 }
+
+#sair {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 10px;
+    background-color: #232634;
+    color: #e78284;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 2px 2px 5px #0d0d15;
+    transition: all 0.3s ease-in-out;
+}
+
+#sair:hover,
+#sair:focus-visible {
+    outline: none;
+    color: #ea999c;
+    box-shadow: 0 0 10px 2px #e78284;
+}

@@ -35,26 +35,6 @@ body {
     vertical-align: middle;
 }
 
-#acess {
-    margin-left: auto;
-    background-color: #232634;
-    color: #ebbaf1;
-    border: none;
-    border-radius: 10px;
-    padding: 8px 16px;
-    font-family: inherit;
-    font-size: 20px;
-    cursor: pointer;
-    box-shadow: 2px 2px 5px #0d0d15;
-    transition: all 0.3s ease-in-out;
-}
-
-#acess:hover, #acess:focus {
-    outline: none;
-    color: #fbdcff;
-    box-shadow: 0 0 10px 2px #ebbaf1;
-}
-
 #textbox {
     display: inline-block;
     font-size: 24px;

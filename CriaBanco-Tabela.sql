@@ -23,3 +23,18 @@ CREATE TABLE public.jogos (
     CONSTRAINT jogos_nota_check CHECK (nota >= 0::numeric AND nota <= 10::numeric),
     CONSTRAINT jogos_status_check CHECK (ativo::text = ANY (ARRAY['ATIVO'::character varying, 'INATIVO'::character varying]::text[]))
 );
+
+-- crita tabela de usuarioadm
+
+CREATE TABLE public.usuarios_adm (
+    id integer GENERATED ALWAYS AS IDENTITY,
+    nome character varying(150) NOT NULL,
+    email character varying(255) NOT NULL,
+    senha text NOT NULL,
+    ativo character varying(10) NOT NULL DEFAULT 'ATIVO',
+    criado_em timestamp with time zone NOT NULL DEFAULT now(),
+
+    CONSTRAINT usuarios_adm_pkey PRIMARY KEY (id),
+    CONSTRAINT usuarios_adm_email_unique UNIQUE (email),
+    CONSTRAINT usuarios_adm_ativo_check CHECK (ativo::text = ANY (ARRAY['ATIVO'::character varying, 'INATIVO'::character varying]::text[]))
+);

@@ -28,3 +28,11 @@ Segue alterações e adições
 * Próxima tela a ser ajustada (ou deletada) é a de login (se der tempo, lol).
 * Adicionado CriaBanco-Tabela.sql, arquivo com a query para criar o banco e a até então unica tabela do banco.
 * Adicionado CriaRegistros.sql, arquivo com a query para criar os registros de jogos no banco, tem alguns básicos, se quiser utilizar o sistema sem nenhum registro e adicionar diretamente pelo painel do ADM, ignore esse arquivo e não rode ele no postgres.
+
+## O que foi adicionado 03/12/2026 19:00 -- final commit
+
+* Removemos o uso da pagina de login e cadastro, infelizmente não deu tempo de finalizar então procuramos reduzir, deixamos apenas uma janela pop-up para autenticar o usuario adm na página inicial apenas.
+* Foi criado a tabela de usuario_adm no banco de dados da Gatáogo, guarda as informações de login do administrador como nome, email e senha
+* alterações no server.js, CriarBanco-Tablea.sql, e arquivos da página inicial e ADM.
+* O usuário adm pode ser criado diretamente pelo terminal, seguindo o comando: node criar-admin.js "Nome" email@exemplo.com senha, em caso de duvidas consultar o criar-admin.js
+* 

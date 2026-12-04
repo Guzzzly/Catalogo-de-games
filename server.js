@@ -16,6 +16,157 @@ const pool = new Pool({
     database: process.env.DB_NAME
 });
 
+
+//login do administrador
+const crypto = require("crypto");
+
+const NOME_COOKIE = "gatalogo_admin";
+const DURACAO_SESSAO = 1000 * 60 * 60 * 8; //8 horas
+//coloque SESSION_SECRET no .env, senão o login cai toda vez que o servidor reiniciar
+const SEGREDO = process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex");
+
+//a senha no banco fica no formato scrypt$sal$hash (nunca em texto puro)
+function conferirSenha(senha, guardada) {
+    const [tipo, sal, hash] = String(guardada).split("$");
+    if (tipo !== "scrypt" || !sal || !hash) return false;
+    const esperado = Buffer.from(hash, "hex");
+    const calculado = crypto.scryptSync(senha, sal, esperado.length);
+    return crypto.timingSafeEqual(calculado, esperado);
+}
+
+function assinar(corpo) {
+    return crypto.createHmac("sha256", SEGREDO).update(corpo).digest("hex");
+}
+
+function criarToken(id) {
+    const corpo = `${id}.${Date.now() + DURACAO_SESSAO}`;
+    return `${corpo}.${assinar(corpo)}`;
+}
+
+//devolve o id do admin se o token for válido e não tiver expirado
+function lerToken(token) {
+    const partes = String(token || "").split(".");
+    if (partes.length !== 3) return null;
+
+    const a = Buffer.from(partes[2]);
+    const b = Buffer.from(assinar(`${partes[0]}.${partes[1]}`));
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    if (Number(partes[1]) < Date.now()) return null;
+
+    const id = Number(partes[0]);
+    return Number.isInteger(id) ? id : null;
+}
+
+function lerCookie(req, nome) {
+    for (const parte of (req.headers.cookie || "").split(";")) {
+        const [chave, ...valor] = parte.trim().split("=");
+        if (chave === nome) return decodeURIComponent(valor.join("="));
+    }
+    return null;
+}
+
+function opcoesCookie(maxAgeMs) {
+    return `Path=/; HttpOnly; SameSite=Strict; Max-Age=${Math.floor(maxAgeMs / 1000)}` +
+        (process.env.NODE_ENV === "production" ? "; Secure" : "");
+}
+
+//confere no banco se o admin do cookie ainda existe e está ativo
+async function buscarAdmin(req) {
+    const id = lerToken(lerCookie(req, NOME_COOKIE));
+    if (id === null) return null;
+    const { rows } = await pool.query("SELECT id, nome FROM usuarios_adm WHERE id = $1 AND ativo = 'ATIVO'", [id]);
+    return rows[0] || null;
+}
+
+//protege as rotas da api
+async function exigirAdmin(req, res, next) {
+    try {
+        const admin = await buscarAdmin(req);
+        if (!admin) return res.status(401).json({ erro: "Acesso restrito ao administrador" });
+        req.admin = admin;
+        next();
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ erro: "Erro ao verificar o login" });
+    }
+}
+
+//protege a página do admin (sem login volta pra home)
+async function exigirPaginaAdmin(req, res, next) {
+    try {
+        if (await buscarAdmin(req)) return next();
+        res.redirect("/home/index.html");
+    } catch (erro) {
+        console.error(erro);
+        res.redirect("/home/index.html");
+    }
+}
+
+//limite de tentativas: 5 erros por ip = bloqueio de 15 minutos
+const tentativas = new Map();
+const MAX_TENTATIVAS = 5;
+const BLOQUEIO = 1000 * 60 * 15;
+
+function estaBloqueado(ip) {
+    const t = tentativas.get(ip);
+    if (!t) return false;
+    if (t.ate && t.ate > Date.now()) return true;
+    if (t.ate) tentativas.delete(ip);
+    return false;
+}
+
+function registrarFalha(ip) {
+    const t = tentativas.get(ip) || { falhas: 0, ate: 0 };
+    t.falhas++;
+    if (t.falhas >= MAX_TENTATIVAS) t.ate = Date.now() + BLOQUEIO;
+    tentativas.set(ip, t);
+}
+
+//hash falso só pra o tempo de resposta ser parecido quando o email não existe
+const HASH_FALSO = `scrypt$${"0".repeat(32)}$${"0".repeat(128)}`;
+
+app.post("/api/auth/login", async (req, res) => {
+    const ip = req.ip;
+    if (estaBloqueado(ip)) {
+        return res.status(429).json({ erro: "Muitas tentativas. Aguarde alguns minutos e tente de novo." });
+    }
+
+    const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
+    const senha = typeof req.body?.senha === "string" ? req.body.senha : "";
+    if (!email || !senha) return res.status(400).json({ erro: "Informe o email e a senha" });
+
+    try {
+        const { rows } = await pool.query(
+            "SELECT id, nome, senha FROM usuarios_adm WHERE lower(email) = lower($1) AND ativo = 'ATIVO'",
+            [email]
+        );
+        const admin = rows[0];
+        const senhaOk = conferirSenha(senha, admin ? admin.senha : HASH_FALSO);
+
+        if (!admin || !senhaOk) {
+            registrarFalha(ip);
+            return res.status(401).json({ erro: "Email ou senha incorretos" });
+        }
+
+        tentativas.delete(ip);
+        res.setHeader("Set-Cookie", `${NOME_COOKIE}=${criarToken(admin.id)}; ${opcoesCookie(DURACAO_SESSAO)}`);
+        res.json({ nome: admin.nome });
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ erro: "Erro ao fazer login" });
+    }
+});
+
+//a home usa essa rota pra saber se o botão é "Entrar" ou "Acesso"
+app.get("/api/auth/me", exigirAdmin, (req, res) => {
+    res.json({ nome: req.admin.nome });
+});
+
+app.post("/api/auth/logout", (req, res) => {
+    res.setHeader("Set-Cookie", `${NOME_COOKIE}=; ${opcoesCookie(0)}`);
+    res.status(204).end();
+});
+
 function paraTextoAtivo(ativo) {
     return ativo ? "ATIVO" : "INATIVO";
 }
@@ -134,7 +285,7 @@ function lerId(req, res) {
 }
 
 //o admin vê todos os jogos tanto ativo quanto inativo
-app.get("/api/admin/jogos", async (req, res) => {
+app.get("/api/admin/jogos", exigirAdmin, async (req, res) => {
     try {
         const { rows } = await pool.query("SELECT * FROM jogos ORDER BY id");
         res.json(rows.map(serializarJogo));
@@ -145,7 +296,7 @@ app.get("/api/admin/jogos", async (req, res) => {
 });
 
 //cadastrar jogo
-app.post("/api/jogos", async (req, res) => {
+app.post("/api/jogos", exigirAdmin, async (req, res) => {
     const { dados, erro } = validarJogo(req.body ?? {});
     if (erro) return res.status(400).json({ erro });
 
@@ -166,7 +317,7 @@ app.post("/api/jogos", async (req, res) => {
 });
 
 //alterar jogo
-app.put("/api/jogos/:id", async (req, res) => {
+app.put("/api/jogos/:id", exigirAdmin, async (req, res) => {
     const id = lerId(req, res);
     if (id === null) return;
 
@@ -192,7 +343,7 @@ app.put("/api/jogos/:id", async (req, res) => {
 });
 
 //ativar ou desativar jogo (jogo inativo some do site)
-app.patch("/api/jogos/:id/ativo", async (req, res) => {
+app.patch("/api/jogos/:id/ativo", exigirAdmin, async (req, res) => {
     const id = lerId(req, res);
     if (id === null) return;
 
@@ -215,7 +366,7 @@ app.patch("/api/jogos/:id/ativo", async (req, res) => {
 });
 
 //remover jogo
-app.delete("/api/jogos/:id", async (req, res) => {
+app.delete("/api/jogos/:id", exigirAdmin, async (req, res) => {
     const id = lerId(req, res);
     if (id === null) return;
 
@@ -240,8 +391,7 @@ app.use((erro, req, res, next) => {
 //aqui fica parte do front
 app.use("/home", express.static(path.join(__dirname, "Pagina inicial")));
 app.use("/catalogo", express.static(path.join(__dirname, "Tela catalogo")));
-app.use("/admin", express.static(path.join(__dirname, "Pagina adm")));
-app.use("/login", express.static(path.join(__dirname, "Pagina Login")));
+app.use("/admin", exigirPaginaAdmin, express.static(path.join(__dirname, "Pagina adm")));
 
 const PORTA = 3000;
 app.listen(PORTA, () => {

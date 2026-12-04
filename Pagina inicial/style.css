@@ -273,3 +273,116 @@ footer a {
     margin: 40px 0;
     color: #9399b2;
 }
+
+/* ===== POP-UP DE LOGIN ===== */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-color: rgba(13, 13, 21, 0.75);
+}
+
+.modal-caixa {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    box-sizing: border-box;
+    padding: 30px 25px 25px;
+    background-color: #1e1e2e;
+    border-radius: 10px;
+    box-shadow: 0 0 10px #0d0d15;
+    text-align: left;
+}
+
+.modal-caixa h2 {
+    margin: 0 0 20px;
+    color: #ebbaf1;
+    text-shadow: 2px 2px 4px #000;
+    text-align: center;
+    font-size: 22px;
+}
+
+.modal-caixa label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: #9399b2;
+}
+
+.modal-caixa input {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border: none;
+    border-radius: 10px;
+    background-color: #232634;
+    box-shadow: 2px 2px 5px #0d0d15;
+    color: #ebbaf1;
+    font-family: inherit;
+    font-size: 15px;
+    transition: all 0.3s ease-in-out;
+}
+
+.modal-caixa input:focus {
+    outline: none;
+    color: #f6b2fe;
+    box-shadow: #ebbaf1 0px 0px 10px 3px;
+}
+
+.modal-fechar {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    background: none;
+    border: none;
+    color: #9399b2;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.3s ease-in-out;
+}
+
+.modal-fechar:hover,
+.modal-fechar:focus-visible {
+    outline: none;
+    color: #ebbaf1;
+}
+
+.msg-login {
+    min-height: 20px;
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: #e78284;
+    text-align: center;
+}
+
+.botao-login {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background-color: #232634;
+    color: #ebbaf1;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 2px 2px 5px #0d0d15;
+    transition: all 0.3s ease-in-out;
+}
+
+.botao-login:hover,
+.botao-login:focus-visible {
+    outline: none;
+    color: #fbdcff;
+    box-shadow: 0 0 10px 2px #ebbaf1;
+}
+
+.botao-login:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}

@@ -126,4 +126,95 @@ caixa.addEventListener("input", () => {
     semResultados.hidden = totalVisiveis > 0;
 });
 
+//login do administrador
+const CAMINHO_ADMIN = "/admin/Index.html";
+
+const btnAcesso = document.getElementById("acess");
+const modal = document.getElementById("modal-login");
+const formLogin = document.getElementById("form-login");
+const campoEmail = document.getElementById("login-email");
+const campoSenha = document.getElementById("login-senha");
+const msgLogin = document.getElementById("msg-login");
+const btnLogin = document.getElementById("btn-login");
+
+let logado = false;
+
+function marcarLogado() {
+    logado = true;
+    btnAcesso.textContent = "Acesso";
+}
+
+function abrirModal() {
+    msgLogin.textContent = "";
+    modal.hidden = false;
+    campoEmail.focus();
+}
+
+function fecharModal() {
+    modal.hidden = true;
+    formLogin.reset();
+    msgLogin.textContent = "";
+}
+
+//se já tem sessão de admin aberta o botão já nasce como "Acesso"
+async function verificarSessao() {
+    try {
+        const resposta = await fetch("/api/auth/me");
+        if (resposta.ok) marcarLogado();
+    } catch (erro) {
+        console.error("Não deu pra verificar o login:", erro);
+    }
+}
+
+btnAcesso.addEventListener("click", () => {
+    if (logado) {
+        window.location.href = CAMINHO_ADMIN;
+    } else {
+        abrirModal();
+    }
+});
+
+document.getElementById("modal-fechar").addEventListener("click", fecharModal);
+
+//clicar fora da caixa ou apertar esc também fecha
+modal.addEventListener("click", (e) => {
+    if (e.target === modal) fecharModal();
+});
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !modal.hidden) fecharModal();
+});
+
+formLogin.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const email = campoEmail.value.trim();
+    const senha = campoSenha.value;
+    if (!email || !senha) {
+        msgLogin.textContent = "Informe o email e a senha.";
+        return;
+    }
+
+    btnLogin.disabled = true;
+    msgLogin.textContent = "";
+
+    try {
+        const resposta = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, senha })
+        });
+        const dados = await resposta.json().catch(() => ({}));
+        if (!resposta.ok) throw new Error(dados.erro || `Erro ${resposta.status}`);
+
+        marcarLogado();
+        fecharModal();
+    } catch (erro) {
+        msgLogin.textContent = erro.message;
+    } finally {
+        btnLogin.disabled = false;
+    }
+});
+
+verificarSessao();
 iniciar();
