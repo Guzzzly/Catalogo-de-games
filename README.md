@@ -1,4 +1,4 @@
-# Catalogo-de-games
+# Gatálogo 
 atividade em dupla ADS II senac, gustavo e carine
 
 ## O que foi adicionado 02/12/2026 01:30~
@@ -35,4 +35,21 @@ Segue alterações e adições
 * Foi criado a tabela de usuario_adm no banco de dados da Gatáogo, guarda as informações de login do administrador como nome, email e senha
 * alterações no server.js, CriarBanco-Tablea.sql, e arquivos da página inicial e ADM.
 * O usuário adm pode ser criado diretamente pelo terminal, seguindo o comando: node criar-admin.js "Nome" email@exemplo.com senha, em caso de duvidas consultar o criar-admin.js
-* 
+
+# Instruções para recriar o banco de dados
+* O banco utilizado foi o postgres, então após instalar ele, seguir as demais instruções
+* Para recriar o banco de dados, favor verificar o arquivo CriaBanco-Tabela.sql, nele contém a query para criar o banco, e as duas tabelas que compoem o sistema, jogos e usuarioadm
+* após recriar o banco, certifique-se de ter o nodejs instalado no computador, com isso você deve executar os demais comandos no terminal:
+    *  Após ter o nodejs devidamente instalado na máquina você vai executar o comando npm install, ele vai instalar todas as dependências 
+    * em seguida vai criar o .env na raiz com as informações do seu banco
+    DBDB_HOST=localhost
+    DB_PORT=5432 (porta padrão do postgres, se você colocou outra mude aqui)
+    DB_USER=postgres
+    DB_PASSWORD=SUASENHA
+    DB_NAME=Gatálogo
+    * este passo é opcional, caso queira você pode criar as tabelas diretamente pelo terminal só rodar o devido comando:
+    psql -U postgres -f CriaBanco-Tabela.sql
+    * em seguida com seu banco devidamente criado e o node configurado, só rodar o seguinte comando no terminal:
+    node server.js
+    * ou caso não queira ficar reiniciando o servidor a qualquer mudança, rode esse: 
+    node --watch server.js
